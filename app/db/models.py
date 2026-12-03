@@ -47,6 +47,7 @@ class User(Base):
     first_name: Mapped[str | None] = mapped_column(String(100))
     last_name: Mapped[str | None] = mapped_column(String(100))
     email: Mapped[str | None] = mapped_column(String(320))
+    password_hash: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -58,7 +59,7 @@ class User(Base):
 
 class Conversation(Base):
     __tablename__ = "conversations"
-    __table_args__ = (                                              
+    __table_args__ = (
         Index("ix_conversations_owner_updated_at", "owner_id", "updated_at"),
     )
 
@@ -94,7 +95,9 @@ class Message(Base):
             "role IN ('system', 'user', 'assistant', 'tool')",
             name="role_allowed",
         ),
-        Index("ix_messages_conversation_created_id", "conversation_id", "created_at", "id"),
+        Index(
+            "ix_messages_conversation_created_id", "conversation_id", "created_at", "id"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

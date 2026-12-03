@@ -32,9 +32,11 @@ Python API (FastAPI)
   calls, and owns conversation persistence. Derive the user identity from a
   verified login/session; never trust a `user_id` supplied by the UI. Keep
   provider and database logic out of route handlers.
-- **Authentication:** Use an established identity provider or authentication
-  library rather than implementing password handling from scratch. Ensure the
-  identity can be securely verified by the API, not merely by the Streamlit UI.
+- **Authentication:** The initial local login flow stores passwords as Argon2
+  hashes using `pwdlib` and issues short-lived signed bearer tokens. The API
+  verifies each token and loads the associated account; Streamlit session state
+  is only a place to hold the token for the current UI session. Use HTTPS,
+  protect the signing secret, and add rate limiting before deployment.
 - **Provider adapter:** Wraps the model API so the chat flow does not depend on
   provider-specific details. The OpenAI SDK can connect to compatible endpoints,
   but provider features, request formats, and streaming behavior can differ.
@@ -60,8 +62,8 @@ history.
 
 ## Initial data model
 
-- **User:** `id`, external identity-provider subject (or equivalent), and
-  `created_at`. Avoid storing profile data the application does not need.
+- **User:** `id`, `first_name`, `last_name`, `email`, password hash for local
+  authentication, and `created_at`. Keep password hashes out of API responses.
 - **Conversation:** `id`, `owner_id` (foreign key to User), `title`,
   `created_at`, `updated_at`.
 - **Message:** `id`, `conversation_id`, `role`, `content`, `created_at`,
